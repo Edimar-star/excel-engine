@@ -1,0 +1,69 @@
+sources:
+  orders:
+    file: "sample_orders.xlsx"
+    sheet: "Orders"
+    header_row: 0
+
+outputs:
+  - name: "sales_clean_report"
+    target:
+      path: "sales_clean_report.xlsx"
+      sheet: "CleanSales"
+      write_mode: "overwrite"
+    columns:
+      - name: "order_id"
+        steps:
+          - id: "s_id"
+            operation: "copy"
+            input:
+              dataset: "orders"
+              column: "OrderID"
+      - name: "country"
+        steps:
+          - id: "s_country_raw"
+            operation: "copy"
+            input:
+              dataset: "orders"
+              column: "CountryCode"
+          - id: "s_country"
+            operation: "map"
+            input:
+              step: "s_country_raw"
+            params:
+              case_insensitive: true
+              mapping:
+                co: "Colombia"
+                us: "United States"
+                es: "Spain"
+      - name: "net_total"
+        steps:
+          - id: "s_amt"
+            operation: "copy"
+            input:
+              dataset: "orders"
+              column: "Amount"
+          - id: "s_tax"
+            operation: "copy"
+            input:
+              dataset: "orders"
+              column: "Tax"
+          - id: "s_net"
+            operation: "compute"
+            input:
+              - step: "s_amt"
+              - step: "s_tax"
+            params:
+              expression: "arg0 + arg1"
+      - name: "tier"
+        steps:
+          - id: "s_tier"
+            operation: "conditional"
+            input:
+              step: "s_net"
+            params:
+              rules:
+                - when: "arg0 >= 1000"
+                  then: "ENTERPRISE"
+                - when: "arg0 >= 400"
+                  then: "GROWTH"
+                - else: "STARTER"

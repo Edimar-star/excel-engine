@@ -1,4 +1,4 @@
-﻿# Contexto del Repositorio: `excel-engine` (Ecosistema `edmarod.com`)
+# Contexto del Repositorio: `excel-engine` (Ecosistema `edmarod.com`)
 
 - **Rol:** Proyecto 4 (PILOTO Fase 4) — Excel Automation Engine (excel.edmarod.com).
 - **Stack:** Python modular, reglas declarativas en YAML, validación/transformación de Excel, pytest, Docker, GitHub Actions -> GHCR (sha-<commit>).

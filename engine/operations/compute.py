@@ -1,4 +1,5 @@
 from engine.operations.base import BaseOperation, OperationError
+from engine.helpers.safe_eval import safe_eval_expression
 import pandas as pd
 
 
@@ -16,6 +17,6 @@ class ComputeOperation(BaseOperation):
             raise OperationError("compute operation requires 'expression'")
 
         try:
-            return pd.eval(expression, local_dict=context, engine="python")
+            return safe_eval_expression(expression, context)
         except Exception as exc:
             raise OperationError(f"Failed to evaluate expression: {expression}") from exc

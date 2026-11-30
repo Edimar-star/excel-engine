@@ -1,4 +1,5 @@
 from engine.operations.base import BaseOperation, OperationError
+from engine.helpers.safe_eval import safe_eval_expression
 import pandas as pd
 
 
@@ -16,13 +17,10 @@ class ConditionalOperation(BaseOperation):
         for rule in rules:
             if "when" in rule:
                 expr = rule["when"]
-
-                # arg0 representa el valor de la serie
-                mask = pd.eval(
-                    expr,
-                    local_dict={"arg0": series},
-                    engine="python",
-                )
+                try:
+                    mask = safe_eval_expression(expr, {"arg0": series})
+                except Exception as exc:
+                    raise OperationError(f"Invalid conditional expression: {expr}") from exc
 
                 mask = mask & ~assigned
                 result.loc[mask] = rule["then"]

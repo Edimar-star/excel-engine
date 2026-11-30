@@ -1,4 +1,4 @@
-﻿# Evitar gasto innecesario de tokens indexando dependencias, builds y datos pesados
+# Evitar gasto innecesario de tokens indexando dependencias, builds y datos pesados
 node_modules/
 .venv/
 venv/

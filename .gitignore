@@ -1,4 +1,4 @@
-﻿# Secretos y entorno
+# Secretos y entorno
 .env
 .env.*
 !.env.example

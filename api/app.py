@@ -601,6 +601,7 @@ def demo_ui():
       overflow: hidden;
     }
     .card-pad { padding: 18px; }
+    .card.file-card { overflow: visible; }
 
     /* Card 2: Parsed Workbook Inspector (exact Stitch structure) */
     .file-head {
@@ -658,21 +659,76 @@ def demo_ui():
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 11px;
+      position: relative;
     }
     .prop-box span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
-    .prop-box strong, .prop-box select {
+    .prop-box strong {
       display: block;
       margin-top: 2px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 700;
       color: var(--ink);
-      background: transparent;
-      border: none;
-      width: 100%;
-      padding: 0;
-      outline: none;
     }
+    .sheet-dd-btn {
+      appearance: none;
+      width: 100%;
+      margin-top: 2px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sheet-dd-btn:hover { color: var(--brand); }
+    .sheet-dd-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sheet-dd-chev { width: 14px; height: 14px; color: var(--muted); flex-shrink: 0; transition: transform 0.14s ease; }
+    .sheet-dd.is-open .sheet-dd-chev { transform: rotate(180deg); color: var(--brand); }
+    .sheet-dd-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 40;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 170px;
+    }
+    .sheet-dd.is-open .sheet-dd-menu { display: flex; }
+    .sheet-dd-opt {
+      appearance: none;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 9px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sheet-dd-opt:hover { background: var(--brand-soft); color: var(--brand); }
+    .sheet-dd-opt.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
     .preset-pills {
       display: flex;
       gap: 6px;
@@ -791,12 +847,13 @@ def demo_ui():
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 14px;
+      flex-wrap: nowrap;
     }
-    .grid-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .grid-title-wrap h2 { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--ink); }
-    .grid-sub { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
+    .grid-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+    .grid-title-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .grid-title-wrap h2 { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .grid-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .seg-tabs {
       display: inline-flex;
       padding: 3px;
@@ -804,7 +861,12 @@ def demo_ui():
       background: var(--surface-3);
       border: 1px solid var(--border);
       gap: 2px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+    }
+    @media (max-width: 780px) {
+      .grid-head { flex-wrap: wrap; }
+      .seg-tabs { flex-wrap: wrap; }
     }
     .seg-btn {
       appearance: none;
@@ -1065,7 +1127,7 @@ def demo_ui():
           <span>Max 5 MB · Auto-detects sheets &amp; header rows</span>
         </label>
 
-        <section class="card card-pad">
+        <section class="card card-pad file-card">
           <div class="file-head">
             <div class="file-ident">
               <span class="file-icon" aria-hidden="true">
@@ -1080,9 +1142,13 @@ def demo_ui():
           </div>
 
           <div class="file-props">
-            <div class="prop-box">
+            <div class="prop-box sheet-dd" id="sheetDd">
               <span>Active Sheet</span>
-              <select id="sheetSelect" aria-label="Active Sheet"></select>
+              <button type="button" class="sheet-dd-btn" id="sheetDdBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="sheet-dd-label" id="sheetDdLabel">Q4_SKU_Ledger</span>
+                <svg class="sheet-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="sheet-dd-menu" id="sheetDdMenu" role="listbox"></div>
             </div>
             <div class="prop-box">
               <span>Encoding</span>
@@ -1114,9 +1180,11 @@ def demo_ui():
         <section class="card">
           <div class="grid-head">
             <div class="grid-title-wrap">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
-              <h2>Data Preview &amp; Validation Grid</h2>
-              <span class="grid-sub" id="gridCounter">Loading...</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2" style="flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+              <div class="grid-title-col">
+                <h2>Data Preview &amp; Validation Grid</h2>
+                <span class="grid-sub" id="gridCounter">Loading...</span>
+              </div>
             </div>
             <div class="seg-tabs" role="tablist">
               <button type="button" class="seg-btn is-active" data-view="all">All Rows</button>
@@ -1546,7 +1614,7 @@ def demo_ui():
     document.getElementById('fileName').textContent = state.filename;
     document.getElementById('fileMeta').textContent = '1 sheet · ' + state.rawRows.length + ' rows · Built-in sample';
     document.getElementById('parsedBadge').textContent = '● Parsed';
-    document.getElementById('sheetSelect').innerHTML = '<option value="' + esc(state.activeSheet) + '">' + esc(state.activeSheet) + '</option>';
+    renderSheetDropdown();
     document.getElementById('yamlEditor').value = p.config_yaml;
 
     if (state.activeView === 'transformed') {
@@ -1691,9 +1759,7 @@ def demo_ui():
     document.getElementById('fileName').textContent = data.filename;
     document.getElementById('fileMeta').textContent = data.sheets.length + (data.sheets.length === 1 ? ' sheet' : ' sheets') + ' · ' + data.total_rows + ' rows · ' + kb;
     document.getElementById('parsedBadge').textContent = '● Uploaded';
-    document.getElementById('sheetSelect').innerHTML = data.sheets.map(function (sh) {
-      return '<option value="' + esc(sh) + '"' + (sh === data.active_sheet ? ' selected' : '') + '>' + esc(sh) + '</option>';
-    }).join('');
+    renderSheetDropdown();
     document.getElementById('yamlEditor').value = data.starter_yaml;
 
     state.activeView = 'all';
@@ -1745,10 +1811,48 @@ def demo_ui():
     showToast(true, 'Loaded sample workbook: ' + next.filename);
   });
 
-  document.getElementById('sheetSelect').addEventListener('change', function () {
-    if (state.mode === 'upload' && state.uploadedFile) {
-      inspectUploadedFile(state.uploadedFile, this.value);
-    }
+  function renderSheetDropdown() {
+    var lbl = document.getElementById('sheetDdLabel');
+    var menu = document.getElementById('sheetDdMenu');
+    if (!lbl || !menu) return;
+    lbl.textContent = state.activeSheet || 'Sheet1';
+    menu.innerHTML = (state.sheets || ['Sheet1']).map(function (sh) {
+      var sel = sh === state.activeSheet;
+      return '<button type="button" class="sheet-dd-opt' + (sel ? ' is-selected' : '') + '" data-sheet="' + esc(sh) + '" role="option" aria-selected="' + (sel ? 'true' : 'false') + '">' +
+        '<span>' + esc(sh) + '</span>' + (sel ? '<span>✓</span>' : '') +
+      '</button>';
+    }).join('');
+    menu.querySelectorAll('.sheet-dd-opt').forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        var picked = this.getAttribute('data-sheet');
+        closeSheetDropdown();
+        if (picked && picked !== state.activeSheet && state.mode === 'upload' && state.uploadedFile) {
+          inspectUploadedFile(state.uploadedFile, picked);
+        }
+      });
+    });
+  }
+
+  function closeSheetDropdown() {
+    var dd = document.getElementById('sheetDd');
+    var btn = document.getElementById('sheetDdBtn');
+    if (dd) dd.classList.remove('is-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  document.getElementById('sheetDdBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var dd = document.getElementById('sheetDd');
+    var willOpen = !dd.classList.contains('is-open');
+    dd.classList.toggle('is-open', willOpen);
+    this.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    var dd = document.getElementById('sheetDd');
+    if (dd && !dd.contains(e.target)) closeSheetDropdown();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeSheetDropdown(); closeMetadataModal(); }
   });
 
   var dropzone = document.getElementById('dropzone');
